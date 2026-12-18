@@ -1,3 +1,32 @@
-result.xml
-__pycache__
-.pytest_cache
+# Documentación UNIR
+/CP1/
+
+# Entornos virtuales Python
+.venv/
+venv/
+
+# Caché y archivos compilados Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Resultados de pruebas
+result*.xml
+
+# Cobertura
+.coverage
+htmlcov/
+coverage.xml
+
+# Dependencias Java
+*.jar
+
+# Configuración local de VS Code
+.vscode/
+
+# Variables de entorno
+.env
+
+# Archivos del sistema operativo
+Thumbs.db
+.DS_Store
