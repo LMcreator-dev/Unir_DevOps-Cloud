@@ -1,0 +1,50 @@
+services:
+  agent-01:
+    image: unir-jenkins-agent:1.2
+    container_name: jenkins-agent-01
+    restart: unless-stopped
+    environment:
+      - JENKINS_URL=${JENKINS_URL}
+      - JENKINS_SECRET=${JENKINS_SECRET_01}
+      - JENKINS_AGENT_NAME=agent-01
+      - JENKINS_AGENT_WORKDIR=/home/jenkins/agent
+      - JENKINS_WEB_SOCKET=true
+    networks:
+      - jenkins-network
+    volumes:
+      - agent-01-data:/home/jenkins/agent
+  agent-02:
+    image: unir-jenkins-agent:1.2
+    container_name: jenkins-agent-02
+    restart: unless-stopped
+    environment:
+      - JENKINS_URL=${JENKINS_URL}
+      - JENKINS_SECRET=${JENKINS_SECRET_02}
+      - JENKINS_AGENT_NAME=agent-02
+      - JENKINS_AGENT_WORKDIR=/home/jenkins/agent
+      - JENKINS_WEB_SOCKET=true
+    networks:
+      - jenkins-network
+    volumes:
+      - agent-02-data:/home/jenkins/agent
+  agent-03:
+    image: unir-jenkins-agent:1.2
+    container_name: jenkins-agent-03
+    restart: unless-stopped
+    environment:
+      - JENKINS_URL=${JENKINS_URL}
+      - JENKINS_SECRET=${JENKINS_SECRET_03}
+      - JENKINS_AGENT_NAME=agent-03
+      - JENKINS_AGENT_WORKDIR=/home/jenkins/agent
+      - JENKINS_WEB_SOCKET=true
+    networks:
+      - jenkins-network
+    volumes:
+      - agent-03-data:/home/jenkins/agent
+networks:
+  jenkins-network:
+    external: true
+volumes:
+  agent-01-data:
+  agent-02-data:
+  agent-03-data:
