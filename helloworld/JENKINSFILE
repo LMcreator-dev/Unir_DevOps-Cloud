@@ -1,19 +1,27 @@
 pipeline {
-    agent any
+
+    options {
+    skipDefaultCheckout(true)
+            }
+
+    agent { label 'agent-01' }
 
      stages {
         stage('Get Code') {
             steps {
-                // Obtener código del repo
-                git 'https://github.com/anieto-unir/helloworld.git'
+                // Obtener código del repositorio configurado en Jenkins
+                checkout scm
             }
         }
 
     stage('Build') {
         steps {
-            echo 'Eyyyy, esto es Python. No hay que compilar nada!!!'
-	    echo WORKSPACE
-	    bat 'dir'
+        dir('helloworld') {
+                echo 'Eyyyy, esto es Python. No hay que compilar nada!!!'
+                echo WORKSPACE
+                sh 'ls -la'
+                sh 'pwd'
+            }
         }
     }
 
@@ -23,28 +31,49 @@ pipeline {
 
             stage('Unit') {
                 steps {
-                    catchError(buildResult: 'UNSTABLE', stageResult: 'FAILURE') {
-                        bat '''
-                                set PYTHONPATH=%WORKSPACE%
-                                pytest --junitxml=result-unit.xml test\\unit
-                        '''
+                    dir('helloworld') {
+                        script {
+                            def resultado = sh(
+                                script: 'python -m coverage run --branch --source=app -m pytest --junitxml=result-unit.xml test/unit',
+                                returnStatus: true
+                            )
+                            echo "Código de salida de las pruebas unitarias: ${resultado}"
+                            if (resultado > 1) {
+                                error("Error ejecutando las pruebas")
+                            }
+                        }
                     }
                 }
             }
             
             stage('Rest') {
                 steps {
-                    bat '''
-                        set FLASK_APP=app\\api.py
-                        set FLASK_ENV=development
-                        start flask run
-                        start java -jar C:\\Unir\\Ejercicios\\wiremock\\wiremock-jre8-standalone-2.28.0.jar --port 9090 --root-dir test\\wiremock
+                    dir('helloworld') {
+                        sh '''
+                            export FLASK_APP=app/api.py
+                            export FLASK_ENV=development
 
-						ping 127.0.0.1 -n 5
+                            flask run & FLASK_PID=$!
+                            echo "PID de Flask: $FLASK_PID"
 
-                        set PYTHONPATH=%WORKSPACE%
-                        pytest --junitxml=result-rest.xml test\\rest
-                    '''
+                            java -jar ${WIREMOCK_HOME}/wiremock.jar --port 9090 --root-dir test/wiremock & WIREMOCK_PID=$!
+                            echo "PID de WireMock: $WIREMOCK_PID"
+                            
+                            trap 'kill "$FLASK_PID" "$WIREMOCK_PID" 2>/dev/null || true' EXIT
+
+                            curl -fsS --retry 10 --retry-delay 2 --retry-connrefused http://localhost:5000/
+                            curl -fsS --retry 10 --retry-delay 2 --retry-connrefused http://localhost:9090/__admin/mappings
+
+                            resultado=0
+                            pytest --junitxml=result-rest.xml test/rest || resultado=$?
+
+                            echo "Código de salida de las pruebas REST: $resultado"
+
+                            if [ "$resultado" -gt 1 ]; then
+                                exit "$resultado"
+                            fi
+                        '''
+                    }
                 }    
             }    
         }
@@ -52,7 +81,9 @@ pipeline {
     
     stage ('Results') {
         steps {
-            junit 'result*.xml'
+            dir('helloworld') {
+                junit 'result*.xml'
+            }
         }
     }
   }
