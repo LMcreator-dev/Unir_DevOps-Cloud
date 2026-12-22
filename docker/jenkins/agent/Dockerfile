@@ -38,6 +38,20 @@ RUN mkdir -p "${JMETER_HOME}" && \
 # Agregar JMETER al PATH
 ENV PATH="${JMETER_HOME}/bin:${PATH}"
 
+# Crear un entorno virtual Python para las herramientas de CI
+ENV VIRTUAL_ENV=/opt/venv
+
+RUN python3 -m venv "${VIRTUAL_ENV}" && \
+    "${VIRTUAL_ENV}/bin/python" -m pip install --no-cache-dir \
+        flask \
+        pytest \
+        coverage \
+        flake8 \
+        bandit
+
+# Incorporar los ejecutables de Python al PATH
+ENV PATH="${VIRTUAL_ENV}/bin:${PATH}"
+
 # Cambiar a USER jenkins para ejecutar el agente de Jenkins
 USER jenkins
 

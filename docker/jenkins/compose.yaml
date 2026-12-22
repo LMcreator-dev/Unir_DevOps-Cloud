@@ -1,6 +1,6 @@
 services:
   agent-01:
-    image: unir-jenkins-agent:1.2
+    image: unir-jenkins-agent:1.3
     container_name: jenkins-agent-01
     restart: unless-stopped
     environment:
@@ -14,7 +14,7 @@ services:
     volumes:
       - agent-01-data:/home/jenkins/agent
   agent-02:
-    image: unir-jenkins-agent:1.2
+    image: unir-jenkins-agent:1.3
     container_name: jenkins-agent-02
     restart: unless-stopped
     environment:
@@ -28,7 +28,7 @@ services:
     volumes:
       - agent-02-data:/home/jenkins/agent
   agent-03:
-    image: unir-jenkins-agent:1.2
+    image: unir-jenkins-agent:1.3
     container_name: jenkins-agent-03
     restart: unless-stopped
     environment:
