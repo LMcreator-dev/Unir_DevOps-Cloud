@@ -101,7 +101,43 @@ pipeline {
                     }
                 }   
 
-            }    
+            }
+
+            stage('Static') {
+                steps {
+                    dir('helloworld') {
+                        sh '''
+                            flake8 app --output-file=flake8.txt --exit-zero
+                        '''
+                    }
+                } 
+
+                post {
+                    always {
+                        dir('helloworld') {
+                            recordIssues(
+                                qualityGates: [
+                                    [
+                                        integerThreshold: 8,
+                                        threshold: 8.0,
+                                        type: 'TOTAL'
+                                    ],
+                                    [
+                                        criticality: 'FAILURE',
+                                        integerThreshold: 10,
+                                        threshold: 10.0,
+                                        type: 'TOTAL'
+                                    ]
+                                ],
+                                sourceCodeRetention: 'LAST_BUILD',
+                                tools: [flake8(pattern: 'flake8.txt')]
+                            )
+                        }
+                    }
+                }   
+
+            }  
+
         }
     }
     
