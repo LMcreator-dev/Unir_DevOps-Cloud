@@ -44,6 +44,19 @@ pipeline {
                         }
                     }
                 }
+
+                post {
+                    always {
+                        dir('helloworld') {
+                            junit(
+                                skipMarkingBuildUnstable: true,
+                                skipMarkingStageUnstable: true,
+                                testResults: 'result-unit.xml'
+                            )
+                        }
+                    }
+                }
+
             }
             
             stage('Rest') {
@@ -74,17 +87,23 @@ pipeline {
                             fi
                         '''
                     }
-                }    
+                } 
+
+                post {
+                    always {
+                        dir('helloworld') {
+                            junit(
+                                skipMarkingBuildUnstable: true,
+                                skipMarkingStageUnstable: true,
+                                testResults: 'result-rest.xml'
+                            )
+                        }
+                    }
+                }   
+
             }    
         }
     }
     
-    stage ('Results') {
-        steps {
-            dir('helloworld') {
-                junit 'result*.xml'
-            }
-        }
-    }
   }
 }
