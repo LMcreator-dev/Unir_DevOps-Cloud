@@ -34,7 +34,7 @@ pipeline {
                     dir('helloworld') {
                         script {
                             def resultado = sh(
-                                script: 'python -m coverage run --branch --source=app -m pytest --junitxml=result-unit.xml test/unit',
+                                script: 'python -m coverage run --branch --source=app --omit=app/__init__.py,app/api.py -m pytest --junitxml=result-unit.xml test/unit' ,
                                 returnStatus: true
                             )
                             echo "Código de salida de las pruebas unitarias: ${resultado}"
@@ -141,5 +141,35 @@ pipeline {
         }
     }
     
+    stage('Coverage'){
+
+        steps {
+            dir('helloworld') {
+                sh '''
+                coverage report
+                coverage xml
+                '''
+                }
+        }
+
+        post {
+            always {
+                dir('helloworld') {
+                    recordCoverage(
+                        qualityGates: [
+                            [criticality: 'ERROR', integerThreshold: 85, metric: 'LINE', threshold: 85.0],
+                            [integerThreshold: 95, metric: 'LINE', threshold: 95.0],
+                            [criticality: 'ERROR', integerThreshold: 80, metric: 'BRANCH', threshold: 80.0],
+                            [integerThreshold: 90, metric: 'BRANCH', threshold: 90.0]
+                        ],
+                        tools: [
+                            [parser: 'COBERTURA', pattern: 'coverage.xml']
+                        ]
+                    )
+                }
+            }
+        }
+    }
+
   }
 }
